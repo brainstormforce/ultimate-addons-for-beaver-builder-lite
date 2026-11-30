@@ -1,6 +1,6 @@
 {
   "name": "ultimate-addons-for-beaver-builder-lite",
-  "version": "1.6.12",
+  "version": "1.6.13",
   "description": "Ultimate Addons is a free extension for Beaver Builder that adds 13 modules, and works on top of any Beaver Builder Package. (Free, Standard, Pro & Agency) You can use it with any WordPress theme.",
   "main": "Gruntfile.js",
   "repository": {
