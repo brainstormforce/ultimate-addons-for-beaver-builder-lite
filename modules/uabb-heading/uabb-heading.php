@@ -80,7 +80,7 @@ class UABBHeadingModule extends FLBuilderModule {
 	 * either position safe, and the field's esc_tags sanitizer runs only on
 	 * Beaver Builder's save_settings path, so both templates use this check.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.13
 	 * @param object $settings The module settings.
 	 * @return string One of h1-h6, div, p or span; h3 when the stored value is not allowed.
 	 */

@@ -62,7 +62,7 @@ class UABBButtonModule extends FLBuilderModule {
 	 * malformed is skipped as one chunk with its quoted parts intact. So text
 	 * such as `data-x=1` inside another attribute's value is never picked up.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.13
 	 * @return string Safe attribute string, with a leading space, or an empty string.
 	 */
 	public function get_data_attributes() {
