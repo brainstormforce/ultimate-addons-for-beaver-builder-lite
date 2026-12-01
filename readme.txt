@@ -5,7 +5,7 @@ Tags: beaver builder, beaver builder addons, beaver builder extensions, beaver b
 Requires at least: 4.6
 Requires PHP: 7.0
 Tested up to: 7.1
-Stable tag: 1.6.12
+Stable tag: 1.6.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,10 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 ---
 
 == Changelog ==
+= 1.6.13 =
+* Security: Hardened output escaping of link attributes in the Button module, including buttons inside Flip Box and Slide Box. (Props - AndrewN / Patchstack)
+* Security: Hardened output escaping of the separator text tag in the Heading module. (Props - AndrewN / Patchstack)
+
 = 1.6.12 =
 * Improvement: Updated internal libraries to improve stability and compatibility.
 
