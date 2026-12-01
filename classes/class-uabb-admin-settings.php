@@ -533,7 +533,7 @@ final class UABBBuilderAdminSettings {
 /**
  * Render Ultimate Addons for Beaver Builder Lite NPS Survey Notice.
  *
- * @since x.x.x
+ * @since 1.6.0
  * @return void
  */
 public static function show_nps_notice() {

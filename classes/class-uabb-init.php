@@ -134,7 +134,7 @@ class UABB_Init {
 	 * an absent / false opt-in as "no telemetry" and shows its own opt-in
 	 * notice so the user makes the choice explicitly.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.4
 	 * @access public
 	 *
 	 * @return void
