@@ -4,7 +4,7 @@ Donate link: https://www.paypal.me/BrainstormForce
 Tags: beaver builder, beaver builder addons, beaver builder extensions, beaver builder modules, beaver builder templates
 Requires at least: 4.6
 Requires PHP: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.6.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
