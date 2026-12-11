@@ -9,6 +9,7 @@ Read `architecture.md` in this folder before changing this module.
 - Read module/branding/global options from the static cache `UABB_Init::$uabb_options` (`class-uabb-init.php:168`), not `get_option()` in hot paths.
 - After writing a cached option, call `UABB_Init::set_uabb_options()` to refresh the static cache (`class-uabb-admin-settings.php:527`, `uabb-global-settings.php:132`). A new cached key must also be registered in that method's array (`class-uabb-init.php:169`) or reads throw undefined-index.
 - Every WP-AJAX handler verifies a nonce AND `current_user_can( 'manage_options' )` (`class-uabb-iconfonts.php:41`, `class-uabb-cloud-templates.php:258`). There are no `wp_ajax_nopriv_*` endpoints.
+- `FLBuilderAJAX::add_action()` handlers only get BB's login + nonce + `edit_post` check, so any handler that changes site-wide state must check a capability itself (`save_uabb_global_settings` uses `delete_others_posts`, matching BB's own global settings save).
 - Do not redefine the branding constants `UABB_PREFIX` / `UABB_CAT` — set once in `set_constants()` (`class-uabb-helper.php:56`).
 
 ## Gotchas
