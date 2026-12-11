@@ -90,7 +90,7 @@ class UABBImageSeparatorModule extends FLBuilderModule {
 	public function delete() {
 		$cropped_path = $this->_get_cropped_path();
 
-		if ( file_exists( $cropped_path['path'] ) ) {
+		if ( file_exists( $cropped_path['path'] ) && $this->_is_in_cache_dir( $cropped_path['path'] ) ) {
 			unlink( $cropped_path['path'] ); //phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 	}
@@ -314,9 +314,10 @@ class UABBImageSeparatorModule extends FLBuilderModule {
 	 * @return array<string, mixed>
 	 */
 	protected function _get_cropped_path() {
-		$crop      = empty( $this->settings->image_style ) ? 'simple' : $this->settings->image_style;
-		$url       = $this->_get_uncropped_url();
-		$cache_dir = FLBuilderModel::get_cache_dir();
+		$allowed_styles = array( 'simple', 'circle', 'square', 'custom' );
+		$crop           = ( ! empty( $this->settings->image_style ) && in_array( $this->settings->image_style, $allowed_styles, true ) ) ? $this->settings->image_style : 'simple';
+		$url            = $this->_get_uncropped_url();
+		$cache_dir      = FLBuilderModel::get_cache_dir();
 
 		if ( empty( $url ) ) {
 			$filename = uniqid(); // Return a file that doesn't exist.
@@ -332,7 +333,7 @@ class UABBImageSeparatorModule extends FLBuilderModule {
 			$ext      = $pathinfo['extension'];
 			$name     = wp_basename( $url, ".$ext" );
 			$new_ext  = strtolower( $ext );
-			$filename = "{$name}-{$crop}.{$new_ext}";
+			$filename = sanitize_file_name( "{$name}-{$crop}.{$new_ext}" );
 		}
 
 		return array(
@@ -340,6 +341,25 @@ class UABBImageSeparatorModule extends FLBuilderModule {
 			'path'     => $cache_dir['path'] . $filename,
 			'url'      => $cache_dir['url'] . $filename,
 		);
+	}
+
+	/**
+	 * Check that a cropped file path resolves inside the Beaver Builder cache directory.
+	 *
+	 * @since x.x.x
+	 * @param string $path Absolute file path to check.
+	 * @return bool
+	 */
+	protected function _is_in_cache_dir( $path ) {
+		$cache_dir  = FLBuilderModel::get_cache_dir();
+		$cache_real = realpath( $cache_dir['path'] );
+		$file_dir   = realpath( dirname( $path ) );
+
+		if ( false === $cache_real || false === $file_dir ) {
+			return false;
+		}
+
+		return trailingslashit( $file_dir ) === trailingslashit( $cache_real );
 	}
 
 	/**
