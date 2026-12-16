@@ -77,57 +77,6 @@
 			}, */
 		}
 
-	UABBHelp = {
-			/**
-			 * UABB Init Method for global setting
-			 **/
-			_init: function()
-			{
-				UABBHelp._initHelpButton();
-				UABBHelp._bindButtonEvents();
-			},
-
-			_initHelpButton: function()
-			{
-				/* Global Setting */
-				FLBuilder.addHook( 'actions-lightbox-settings', function( e, settings ){
-					
-					if ( 'fl-builder-help-actions' == settings.className ) {
-									
-						settings.buttons[ 45 ] = {
-							'key': 'uabb-knowledge-base',
-							'label': FLBuilderStrings.uabbKnowledgeBase
-						};
-
-						settings.buttons[ 46 ] = {
-							'key': 'uabb-contact-support',
-							'label': FLBuilderStrings.uabbContactSupport
-						};
-					}
-				} );
-			},
-
-			_bindButtonEvents: function()
-			{
-				$('body').delegate('.fl-builder-uabb-knowledge-base-button', 'click', UABBHelp._viewKnowledgeBaseClicked);
-				$('body').delegate('.fl-builder-uabb-contact-support-button', 'click', UABBHelp._visitContactSupportClicked);
-			},
-
-			/* Help Functions */
-			_viewKnowledgeBaseClicked: function()
-			{
-				FLBuilder._actionsLightbox.close();
-				window.open( FLBuilderStrings.uabbKnowledgeBaseUrl );
-			},
-
-			_visitContactSupportClicked: function()
-			{
-				FLBuilder._actionsLightbox.close();
-				window.open( FLBuilderStrings.uabbContactSupportUrl );
-			},
-
-		}
-
 	UABBButton = {
 		rules: {
 			text: {
@@ -278,8 +227,6 @@
 				}
 			});
 		}
-		
-		UABBHelp._init();
 	});
 
 })( jQuery );

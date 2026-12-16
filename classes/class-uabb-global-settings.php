@@ -21,6 +21,7 @@ final class UABBGlobalSetting {
 	public static function init() {
 		add_filter( 'fl_builder_ui_js_strings', __CLASS__ . '::add_js_string' );
 		add_filter( 'fl_builder_main_menu', __CLASS__ . '::add_main_menu_item' );
+		add_filter( 'fl_builder_main_menu', __CLASS__ . '::add_help_menu_items' );
 	}
 
 	/**
@@ -74,40 +75,97 @@ final class UABBGlobalSetting {
 	/**
 	 * Function that initializes actions for UABB Global Settings.
 	 *
-	 * @param  String $js_strings slug.
+	 * @param  array $js_strings Beaver Builder UI JS strings.
 	 * @since 1.0
-	 * @return string
+	 * @return array
 	 */
 	public static function add_js_string( $js_strings ) {
 
-		$js_strings['uabbGlobalSettings'] = self::get_global_settings_label();
+		$help = self::get_help_links();
+
+		$js_strings['uabbGlobalSettings']    = self::get_global_settings_label();
+		$js_strings['uabbKnowledgeBase']     = $help['knowledge_base']['label'];
+		$js_strings['uabbContactSupport']    = $help['contact_support']['label'];
+		$js_strings['uabbKnowledgeBaseUrl']  = $help['knowledge_base']['url'];
+		$js_strings['uabbContactSupportUrl'] = $help['contact_support']['url'];
+
+		return $js_strings;
+	}
+
+	/**
+	 * Add the UABB Knowledge Base and Contact Support links to the Beaver Builder Help menu.
+	 *
+	 * The Help view only exists when Beaver Builder's help is enabled, so nothing is
+	 * added when it is turned off. Beaver Builder prints link labels and URLs unescaped.
+	 *
+	 * @since x.x.x
+	 * @param array $views Beaver Builder main menu views.
+	 * @return array
+	 */
+	public static function add_help_menu_items( $views ) {
+
+		if ( ! isset( $views['help']['items'] ) || ! is_array( $views['help']['items'] ) ) {
+			return $views;
+		}
+
+		$help = self::get_help_links();
+
+		$views['help']['items'][45] = array(
+			'label' => esc_html( $help['knowledge_base']['label'] ),
+			'type'  => 'link',
+			'url'   => esc_url( $help['knowledge_base']['url'] ),
+		);
+
+		$views['help']['items'][46] = array(
+			'label' => esc_html( $help['contact_support']['label'] ),
+			'type'  => 'link',
+			'url'   => esc_url( $help['contact_support']['url'] ),
+		);
+
+		return $views;
+	}
+
+	/**
+	 * Get the UABB help links, respecting the white-label prefix and branding URLs.
+	 *
+	 * @since x.x.x
+	 * @return array{knowledge_base: array{label: string, url: string}, contact_support: array{label: string, url: string}}
+	 */
+	public static function get_help_links() {
 
 		if ( 'UABB' === UABB_PREFIX ) {
-			$js_strings['uabbKnowledgeBase']  = esc_attr__( 'UABB - Knowledge Base', 'uabb' );
-			$js_strings['uabbContactSupport'] = esc_attr__( 'UABB - Contact Support', 'uabb' );
+			$kb_label      = __( 'UABB - Knowledge Base', 'uabb' );
+			$support_label = __( 'UABB - Contact Support', 'uabb' );
 		} else {
-			$js_strings['uabbKnowledgeBase'] = sprintf(
-				esc_attr__( '%s - Knowledge Base', 'uabb' ), // @codingStandardsIgnoreLine.
-				UABB_PREFIX
-			);
-
-			$js_strings['uabbContactSupport'] = sprintf(
-				esc_attr__( '%s - Contact Support', 'uabb' ), // @codingStandardsIgnoreLine.
-				UABB_PREFIX
-			); // @codingStandardsIgnoreLine.
+			/* translators: %s: plugin name prefix. */
+			$kb_label = sprintf( __( '%s - Knowledge Base', 'uabb' ), UABB_PREFIX );
+			/* translators: %s: plugin name prefix. */
+			$support_label = sprintf( __( '%s - Contact Support', 'uabb' ), UABB_PREFIX );
 		}
+
+		$kb_url      = 'https://www.ultimatebeaver.com/docs/';
+		$support_url = 'https://www.ultimatebeaver.com/contact/';
 
 		$uabb = BB_Ultimate_Addon_Helper::get_builder_uabb_branding();
 		if ( is_array( $uabb ) ) {
-			$uabb_knowledge_base_url             = ( array_key_exists( 'uabb-knowledge-base-url', $uabb ) && '' !== $uabb['uabb-knowledge-base-url'] ) ? $uabb['uabb-knowledge-base-url'] : 'https://www.ultimatebeaver.com/docs/';
-			$uabb_contact_support_url            = ( array_key_exists( 'uabb-contact-support-url', $uabb ) && '' !== $uabb['uabb-contact-support-url'] ) ? $uabb['uabb-contact-support-url'] : 'https://www.ultimatebeaver.com/contact/';
-			$js_strings['uabbKnowledgeBaseUrl']  = $uabb_knowledge_base_url;
-			$js_strings['uabbContactSupportUrl'] = $uabb_contact_support_url;
-		} else {
-			$js_strings['uabbKnowledgeBaseUrl']  = 'https://www.ultimatebeaver.com/docs/';
-			$js_strings['uabbContactSupportUrl'] = 'https://www.ultimatebeaver.com/contact/';
+			if ( ! empty( $uabb['uabb-knowledge-base-url'] ) ) {
+				$kb_url = $uabb['uabb-knowledge-base-url'];
+			}
+			if ( ! empty( $uabb['uabb-contact-support-url'] ) ) {
+				$support_url = $uabb['uabb-contact-support-url'];
+			}
 		}
-		return $js_strings;
+
+		return array(
+			'knowledge_base'  => array(
+				'label' => esc_attr( $kb_label ),
+				'url'   => $kb_url,
+			),
+			'contact_support' => array(
+				'label' => esc_attr( $support_label ),
+				'url'   => $support_url,
+			),
+		);
 	}
 }
 

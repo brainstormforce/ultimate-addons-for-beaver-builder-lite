@@ -212,10 +212,6 @@ parameters:
 			count: 2
 			path: classes/class-uabb-global-settings.php
 
-		-
-			message: "#^Method UABBGlobalSetting\\:\\:add_js_string\\(\\) should return string but returns array\\<string, mixed\\>\\.$#"
-			count: 1
-			path: classes/class-uabb-global-settings.php
 
 		-
 			message: "#^Strict comparison using \\=\\=\\= between 'UABB' and '' will always evaluate to false\\.$#"
