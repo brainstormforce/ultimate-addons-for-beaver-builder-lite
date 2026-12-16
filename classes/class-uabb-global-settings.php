@@ -20,6 +20,55 @@ final class UABBGlobalSetting {
 	 */
 	public static function init() {
 		add_filter( 'fl_builder_ui_js_strings', __CLASS__ . '::add_js_string' );
+		add_filter( 'fl_builder_main_menu', __CLASS__ . '::add_main_menu_item' );
+	}
+
+	/**
+	 * Add the UABB Global Settings item to the Beaver Builder Tools menu.
+	 *
+	 * Beaver Builder 2.0 replaced the Tools lightbox with this filterable menu,
+	 * so the item must be registered here to be shown. It is limited to users who
+	 * can save the global settings, matching Beaver Builder's own Global Settings item.
+	 *
+	 * @since x.x.x
+	 * @param array $views Beaver Builder main menu views.
+	 * @return array
+	 */
+	public static function add_main_menu_item( $views ) {
+
+		if ( ! apply_filters( 'uabb_global_support', true ) || ! current_user_can( 'delete_others_posts' ) ) {
+			return $views;
+		}
+
+		if ( ! isset( $views['main']['items'] ) || ! is_array( $views['main']['items'] ) ) {
+			return $views;
+		}
+
+		$views['main']['items'][62] = array(
+			'label'     => self::get_global_settings_label(),
+			'type'      => 'event',
+			'eventName' => 'uabbGlobalSettings',
+		);
+
+		return $views;
+	}
+
+	/**
+	 * Get the UABB Global Settings label, respecting the white-label prefix.
+	 *
+	 * @since x.x.x
+	 * @return string
+	 */
+	public static function get_global_settings_label() {
+
+		if ( 'UABB' === UABB_PREFIX ) {
+			return esc_attr__( 'UABB - Global Settings', 'uabb' );
+		}
+
+		return sprintf(
+			esc_attr__( '%s - Global Settings', 'uabb' ), // @codingStandardsIgnoreLine.
+			UABB_PREFIX
+		);
 	}
 
 	/**
@@ -31,16 +80,12 @@ final class UABBGlobalSetting {
 	 */
 	public static function add_js_string( $js_strings ) {
 
+		$js_strings['uabbGlobalSettings'] = self::get_global_settings_label();
+
 		if ( 'UABB' === UABB_PREFIX ) {
-			$js_strings['uabbGlobalSettings'] = esc_attr__( 'UABB - Global Settings', 'uabb' );
 			$js_strings['uabbKnowledgeBase']  = esc_attr__( 'UABB - Knowledge Base', 'uabb' );
 			$js_strings['uabbContactSupport'] = esc_attr__( 'UABB - Contact Support', 'uabb' );
 		} else {
-			$js_strings['uabbGlobalSettings'] = sprintf(
-				esc_attr__( '%s - Global Settings', 'uabb' ), // @codingStandardsIgnoreLine.
-				UABB_PREFIX
-			);
-
 			$js_strings['uabbKnowledgeBase'] = sprintf(
 				esc_attr__( '%s - Knowledge Base', 'uabb' ), // @codingStandardsIgnoreLine.
 				UABB_PREFIX
