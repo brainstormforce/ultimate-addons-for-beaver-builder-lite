@@ -82,6 +82,12 @@ $icon_count                 = 1;
 $settings->bg_border_radius = ( '' !== $settings->bg_border_radius ) ? $settings->bg_border_radius : '0';
 $settings->bg_size          = ( '' !== $settings->bg_size ) ? (int) trim( $settings->bg_size ) : 10;
 
+// Background image styles use twice the icon size. Cast first, as an empty size throws a TypeError on PHP 8; image-icon skips the width rule when it is empty.
+$img_size = $settings->size;
+if ( '' !== $settings->size && 'custom' !== $settings->icoimage_style && 'simple' !== $settings->icoimage_style ) {
+	$img_size = (float) $settings->size * 2;
+}
+
 foreach ( $settings->icons as $i => $icon ) :
 
 		$imageicon_array = array(
@@ -98,7 +104,7 @@ foreach ( $settings->icons as $i => $icon ) :
 			'photo_source'            => 'library',
 			'photo'                   => $icon->photo,
 			'photo_url'               => '',
-			'img_size'                => ( 'custom' === $settings->icoimage_style || 'simple' === $settings->icoimage_style ) ? $settings->size : ( $settings->size * 2 ),
+			'img_size'                => $img_size,
 			'img_align'               => $settings->align,
 			'photo_src'               => ( isset( $icon->photo_src ) ) ? $icon->photo_src : '',
 
