@@ -84,8 +84,8 @@ final class UABBGlobalSetting {
 		$help = self::get_help_links();
 
 		$js_strings['uabbGlobalSettings']    = self::get_global_settings_label();
-		$js_strings['uabbKnowledgeBase']     = $help['knowledge_base']['label'];
-		$js_strings['uabbContactSupport']    = $help['contact_support']['label'];
+		$js_strings['uabbKnowledgeBase']     = esc_attr( $help['knowledge_base']['label'] );
+		$js_strings['uabbContactSupport']    = esc_attr( $help['contact_support']['label'] );
 		$js_strings['uabbKnowledgeBaseUrl']  = $help['knowledge_base']['url'];
 		$js_strings['uabbContactSupportUrl'] = $help['contact_support']['url'];
 
@@ -128,6 +128,8 @@ final class UABBGlobalSetting {
 	/**
 	 * Get the UABB help links, respecting the white-label prefix and branding URLs.
 	 *
+	 * Labels and URLs are returned unescaped; escape them where they are output.
+	 *
 	 * @since x.x.x
 	 * @return array{knowledge_base: array{label: string, url: string}, contact_support: array{label: string, url: string}}
 	 */
@@ -158,11 +160,11 @@ final class UABBGlobalSetting {
 
 		return array(
 			'knowledge_base'  => array(
-				'label' => esc_attr( $kb_label ),
+				'label' => $kb_label,
 				'url'   => $kb_url,
 			),
 			'contact_support' => array(
-				'label' => esc_attr( $support_label ),
+				'label' => $support_label,
 				'url'   => $support_url,
 			),
 		);
