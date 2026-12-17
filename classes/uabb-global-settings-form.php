@@ -26,12 +26,13 @@ FLBuilder::register_settings_form(
 						'title'  => __( 'Global Styling', 'uabb' ),
 						'fields' => array(
 							'enable_global' => array(
-								'type'    => 'uabb-toggle-switch',
+								// The uabb-toggle-switch field type was removed from Lite, so use BB's core select field.
+								'type'    => 'select',
 								'label'   => __( 'Enable Global Styling', 'uabb' ),
 								'default' => 'yes',
 								'options' => array(
-									'yes' => 'Yes',
-									'no'  => 'No',
+									'yes' => __( 'Yes', 'uabb' ),
+									'no'  => __( 'No', 'uabb' ),
 								),
 								'toggle'  => array(
 									'yes' => array(

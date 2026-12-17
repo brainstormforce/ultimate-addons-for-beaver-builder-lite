@@ -12,28 +12,26 @@
 
 			_initGlobalButton: function()
 			{
-				/* Global Setting */
-				FLBuilder.addHook( 'actions-lightbox-settings', function( e, settings ){
-					
-					if ( 'fl-builder-tools-actions' == settings.className ) {
-						settings.buttons[ 45 ] = {
-							'key': 'uabb-global-settings',
-							'label': FLBuilderStrings.uabbGlobalSettings
-						};
-					}
-
-				} );
+				/* Global Setting: the Tools menu item is added in PHP via fl_builder_main_menu and fires this event. */
+				FLBuilder.addHook( 'uabbGlobalSettings', UABBGlobal._globalSettingsClicked );
 			},
 
 			_bindButtonEvents: function()
 			{
-				$('body').delegate('.fl-builder-uabb-global-settings-button', 'click', UABBGlobal._globalSettingsClicked);
-				$('body').delegate('.fl-builder-uabb-global-settings .fl-builder-settings-save', 'click', UABBGlobal._saveGlobalSettingsClicked);
+				// Beaver Builder 2.x renders settings panels in the parent document, so bind there as BB does.
+				$( 'body', window.parent.document )
+					.off( 'click.uabbGlobal', '.fl-builder-uabb-global-settings .fl-builder-settings-save' )
+					.on( 'click.uabbGlobal', '.fl-builder-uabb-global-settings .fl-builder-settings-save', UABBGlobal._saveGlobalSettingsClicked );
 				//$('body').delegate('.fl-builder-uabb-global-settings .fl-builder-settings-cancel', 'click', UABBGlobal._cancelGlobalSettingsClicked);
 			},
 
 			_globalSettingsClicked: function(){
-				FLBuilder._actionsLightbox.close();
+				if ( FLBuilder.MainMenu && 'function' === typeof FLBuilder.MainMenu.hide ) {
+					FLBuilder.MainMenu.hide();
+				}
+				if ( FLBuilder._actionsLightbox ) {
+					FLBuilder._actionsLightbox.close();
+				}
 				FLBuilder._showLightbox();
 				
 				FLBuilder.ajax({
@@ -42,7 +40,8 @@
 			},
 			_globalSettingsLoaded: function(response)
 			{
-				var data = JSON.parse(response);
+				// Newer Beaver Builder versions pass the response already parsed.
+				var data = 'string' === typeof response ? JSON.parse( response ) : response;
 				FLBuilder._setSettingsFormContent(data.html);
 			},
 
@@ -76,57 +75,6 @@
 			{
 				var form = $( '.fl-builder-settings' );
 			}, */
-		}
-
-	UABBHelp = {
-			/**
-			 * UABB Init Method for global setting
-			 **/
-			_init: function()
-			{
-				UABBHelp._initHelpButton();
-				UABBHelp._bindButtonEvents();
-			},
-
-			_initHelpButton: function()
-			{
-				/* Global Setting */
-				FLBuilder.addHook( 'actions-lightbox-settings', function( e, settings ){
-					
-					if ( 'fl-builder-help-actions' == settings.className ) {
-									
-						settings.buttons[ 45 ] = {
-							'key': 'uabb-knowledge-base',
-							'label': FLBuilderStrings.uabbKnowledgeBase
-						};
-
-						settings.buttons[ 46 ] = {
-							'key': 'uabb-contact-support',
-							'label': FLBuilderStrings.uabbContactSupport
-						};
-					}
-				} );
-			},
-
-			_bindButtonEvents: function()
-			{
-				$('body').delegate('.fl-builder-uabb-knowledge-base-button', 'click', UABBHelp._viewKnowledgeBaseClicked);
-				$('body').delegate('.fl-builder-uabb-contact-support-button', 'click', UABBHelp._visitContactSupportClicked);
-			},
-
-			/* Help Functions */
-			_viewKnowledgeBaseClicked: function()
-			{
-				FLBuilder._actionsLightbox.close();
-				window.open( FLBuilderStrings.uabbKnowledgeBaseUrl );
-			},
-
-			_visitContactSupportClicked: function()
-			{
-				FLBuilder._actionsLightbox.close();
-				window.open( FLBuilderStrings.uabbContactSupportUrl );
-			},
-
 		}
 
 	UABBButton = {
@@ -279,8 +227,6 @@
 				}
 			});
 		}
-		
-		UABBHelp._init();
 	});
 
 })( jQuery );
