@@ -120,6 +120,11 @@ class UABB_Global_Styling {
 	 * @return bool
 	 */
 	public static function save_uabb_global_settings( $settings = array() ) {
+		// Global settings affect every page, so require the same capability Beaver Builder uses for its own global settings.
+		if ( ! current_user_can( 'delete_others_posts' ) ) {
+			wp_die( '', 403 );
+		}
+
 		$old_settings = self::get_uabb_global_settings();
 		$new_settings = (object) array_merge( (array) $old_settings, (array) $settings );
 
