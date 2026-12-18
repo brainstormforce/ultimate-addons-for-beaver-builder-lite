@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Ultimate Addons for Beaver Builder - Lite plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ultimate Addons for Beaver Builder - Lite 1.6.13\n"
+"Project-Id-Version: Ultimate Addons for Beaver Builder - Lite 1.6.14\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ultimate-addons-for-beaver-builder-lite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T18:21:30+00:00\n"
+"POT-Creation-Date: 2026-12-18T08:46:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uabb\n"
@@ -186,30 +186,32 @@ msgstr ""
 msgid "Upgrade"
 msgstr ""
 
-#: classes/class-uabb-global-settings.php:35
+#: classes/class-uabb-global-settings.php:66
 msgid "UABB - Global Settings"
 msgstr ""
 
-#: classes/class-uabb-global-settings.php:36
-msgid "UABB - Knowledge Base"
-msgstr ""
-
-#: classes/class-uabb-global-settings.php:37
-msgid "UABB - Contact Support"
-msgstr ""
-
-#: classes/class-uabb-global-settings.php:40
+#: classes/class-uabb-global-settings.php:70
 #: classes/uabb-global-settings-form.php:18
 #, php-format
 msgid "%s - Global Settings"
 msgstr ""
 
-#: classes/class-uabb-global-settings.php:45
+#: classes/class-uabb-global-settings.php:139
+msgid "UABB - Knowledge Base"
+msgstr ""
+
+#: classes/class-uabb-global-settings.php:140
+msgid "UABB - Contact Support"
+msgstr ""
+
+#. translators: %s: plugin name prefix.
+#: classes/class-uabb-global-settings.php:143
 #, php-format
 msgid "%s - Knowledge Base"
 msgstr ""
 
-#: classes/class-uabb-global-settings.php:50
+#. translators: %s: plugin name prefix.
+#: classes/class-uabb-global-settings.php:145
 #, php-format
 msgid "%s - Contact Support"
 msgstr ""
@@ -228,7 +230,7 @@ msgid " plugin installed & activated."
 msgstr ""
 
 #: classes/class-uabb-wpml.php:56
-#: classes/uabb-global-settings-form.php:62
+#: classes/uabb-global-settings-form.php:63
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:445
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:526
 #: modules/info-table/info-table-bb-2-2-compatibility.php:852
@@ -396,11 +398,79 @@ msgstr ""
 msgid "Global Styling"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:30
+#: classes/uabb-global-settings-form.php:31
 msgid "Enable Global Styling"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:45
+#: classes/uabb-global-settings-form.php:34
+#: modules/advanced-icon/advanced-icon.php:295
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:193
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:453
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:540
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:550
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:183
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:534
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:618
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:628
+#: modules/image-icon/image-icon-bb-2-2-compatibility.php:430
+#: modules/image-icon/image-icon-bb-less-than-2-2-compatibility.php:426
+#: modules/image-separator/image-separator-bb-2-2-compatibility.php:303
+#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:303
+#: modules/info-list/info-list-bb-2-2-compatibility.php:189
+#: modules/info-list/info-list-bb-2-2-compatibility.php:205
+#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:178
+#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:194
+#: modules/info-table/info-table-bb-2-2-compatibility.php:679
+#: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:656
+#: modules/ribbon/ribbon-bb-2-2-compatibility.php:97
+#: modules/ribbon/ribbon-bb-2-2-compatibility.php:107
+#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:95
+#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:105
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:227
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:516
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:636
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:225
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:538
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:662
+msgid "Yes"
+msgstr ""
+
+#: classes/uabb-global-settings-form.php:35
+#: modules/advanced-icon/advanced-icon.php:294
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:192
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:452
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:541
+#: modules/flip-box/flip-box-bb-2-2-compatibility.php:551
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:182
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:533
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:619
+#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:629
+#: modules/image-icon/image-icon-bb-2-2-compatibility.php:429
+#: modules/image-icon/image-icon-bb-less-than-2-2-compatibility.php:425
+#: modules/image-separator/image-separator-bb-2-2-compatibility.php:304
+#: modules/image-separator/image-separator-bb-2-2-compatibility.php:347
+#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:304
+#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:347
+#: modules/info-list/info-list-bb-2-2-compatibility.php:190
+#: modules/info-list/info-list-bb-2-2-compatibility.php:206
+#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:179
+#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:195
+#: modules/info-table/info-table-bb-2-2-compatibility.php:678
+#: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:655
+#: modules/ribbon/ribbon-bb-2-2-compatibility.php:98
+#: modules/ribbon/ribbon-bb-2-2-compatibility.php:108
+#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:96
+#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:106
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:228
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:517
+#: modules/slide-box/slide-box-bb-2-2-compatibility.php:635
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:226
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:539
+#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:661
+msgid "No"
+msgstr ""
+
+#: classes/uabb-global-settings-form.php:46
 #: modules/advanced-icon/advanced-icon.php:314
 #: modules/image-icon/image-icon-bb-2-2-compatibility.php:15
 #: modules/image-icon/image-icon-bb-less-than-2-2-compatibility.php:14
@@ -426,15 +496,15 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:49
+#: classes/uabb-global-settings-form.php:50
 msgid "Primary Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:55
+#: classes/uabb-global-settings-form.php:56
 msgid "Primary Text Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:66
+#: classes/uabb-global-settings-form.php:67
 #: modules/advanced-icon/advanced-icon.php:256
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:161
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:302
@@ -467,8 +537,8 @@ msgstr ""
 msgid "Background Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:72
-#: classes/uabb-global-settings-form.php:89
+#: classes/uabb-global-settings-form.php:73
+#: classes/uabb-global-settings-form.php:90
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:169
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:161
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:298
@@ -518,7 +588,7 @@ msgstr ""
 msgid "Opacity"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:80
+#: classes/uabb-global-settings-form.php:81
 #: modules/advanced-icon/advanced-icon.php:264
 #: modules/advanced-icon/advanced-icon.php:399
 #: modules/image-icon/image-icon-bb-2-2-compatibility.php:396
@@ -540,7 +610,7 @@ msgstr ""
 msgid "Background Hover Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:97
+#: classes/uabb-global-settings-form.php:98
 #: modules/info-table/info-table-bb-2-2-compatibility.php:187
 #: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:194
 #: modules/uabb-button/uabb-button-bb-2-2-compatibility.php:152
@@ -554,7 +624,7 @@ msgstr ""
 msgid "Text Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:103
+#: classes/uabb-global-settings-form.php:104
 #: modules/info-table/info-table-bb-2-2-compatibility.php:195
 #: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:200
 #: modules/uabb-button/uabb-button-bb-2-2-compatibility.php:160
@@ -564,7 +634,7 @@ msgstr ""
 msgid "Text Hover Color"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:112
+#: classes/uabb-global-settings-form.php:113
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:686
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:759
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:849
@@ -589,7 +659,7 @@ msgstr ""
 msgid "Font Size"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:120
+#: classes/uabb-global-settings-form.php:121
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:704
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:777
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:867
@@ -614,15 +684,15 @@ msgstr ""
 msgid "Line Height"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:128
+#: classes/uabb-global-settings-form.php:129
 msgid "Letter Spacing"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:136
+#: classes/uabb-global-settings-form.php:137
 msgid "Text Transform"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:139
+#: classes/uabb-global-settings-form.php:140
 #: modules/advanced-icon/advanced-icon.php:156
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:93
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:90
@@ -665,19 +735,19 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:140
+#: classes/uabb-global-settings-form.php:141
 msgid "Capitalize"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:141
+#: classes/uabb-global-settings-form.php:142
 msgid "Uppercase"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:142
+#: classes/uabb-global-settings-form.php:143
 msgid "Lowercase"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:143
+#: classes/uabb-global-settings-form.php:144
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:295
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:409
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:285
@@ -685,11 +755,11 @@ msgstr ""
 msgid "Initial"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:144
+#: classes/uabb-global-settings-form.php:145
 msgid "Inherit"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:149
+#: classes/uabb-global-settings-form.php:150
 #: modules/advanced-icon/advanced-icon.php:194
 #: modules/flip-box/flip-box-bb-2-2-compatibility.php:125
 #: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:121
@@ -710,11 +780,11 @@ msgstr ""
 msgid "Border Radius"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:157
+#: classes/uabb-global-settings-form.php:158
 msgid "Vertical Padding"
 msgstr ""
 
-#: classes/uabb-global-settings-form.php:165
+#: classes/uabb-global-settings-form.php:166
 msgid "Horizontal Padding"
 msgstr ""
 
@@ -1521,72 +1591,6 @@ msgstr ""
 #: objects/fl-nested-form-button.php:69
 #: objects/fl-nested-form-button.php:484
 msgid "Gradient"
-msgstr ""
-
-#: modules/advanced-icon/advanced-icon.php:294
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:192
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:452
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:541
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:551
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:182
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:533
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:619
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:629
-#: modules/image-icon/image-icon-bb-2-2-compatibility.php:429
-#: modules/image-icon/image-icon-bb-less-than-2-2-compatibility.php:425
-#: modules/image-separator/image-separator-bb-2-2-compatibility.php:304
-#: modules/image-separator/image-separator-bb-2-2-compatibility.php:347
-#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:304
-#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:347
-#: modules/info-list/info-list-bb-2-2-compatibility.php:190
-#: modules/info-list/info-list-bb-2-2-compatibility.php:206
-#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:179
-#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:195
-#: modules/info-table/info-table-bb-2-2-compatibility.php:678
-#: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:655
-#: modules/ribbon/ribbon-bb-2-2-compatibility.php:98
-#: modules/ribbon/ribbon-bb-2-2-compatibility.php:108
-#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:96
-#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:106
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:228
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:517
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:635
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:226
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:539
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:661
-msgid "No"
-msgstr ""
-
-#: modules/advanced-icon/advanced-icon.php:295
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:193
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:453
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:540
-#: modules/flip-box/flip-box-bb-2-2-compatibility.php:550
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:183
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:534
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:618
-#: modules/flip-box/flip-box-bb-less-than-2-2-compatibility.php:628
-#: modules/image-icon/image-icon-bb-2-2-compatibility.php:430
-#: modules/image-icon/image-icon-bb-less-than-2-2-compatibility.php:426
-#: modules/image-separator/image-separator-bb-2-2-compatibility.php:303
-#: modules/image-separator/image-separator-bb-less-than-2-2-compatibility.php:303
-#: modules/info-list/info-list-bb-2-2-compatibility.php:189
-#: modules/info-list/info-list-bb-2-2-compatibility.php:205
-#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:178
-#: modules/info-list/info-list-bb-less-than-2-2-compatibility.php:194
-#: modules/info-table/info-table-bb-2-2-compatibility.php:679
-#: modules/info-table/info-table-bb-less-than-2-2-compatibility.php:656
-#: modules/ribbon/ribbon-bb-2-2-compatibility.php:97
-#: modules/ribbon/ribbon-bb-2-2-compatibility.php:107
-#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:95
-#: modules/ribbon/ribbon-bb-less-than-2-2-compatibility.php:105
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:227
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:516
-#: modules/slide-box/slide-box-bb-2-2-compatibility.php:636
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:225
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:538
-#: modules/slide-box/slide-box-bb-less-than-2-2-compatibility.php:662
-msgid "Yes"
 msgstr ""
 
 #: modules/advanced-icon/advanced-icon.php:311
