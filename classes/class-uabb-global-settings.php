@@ -31,7 +31,7 @@ final class UABBGlobalSetting {
 	 * so the item must be registered here to be shown. It is limited to users who
 	 * can save the global settings, matching Beaver Builder's own Global Settings item.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.14
 	 * @param array $views Beaver Builder main menu views.
 	 * @return array
 	 */
@@ -57,7 +57,7 @@ final class UABBGlobalSetting {
 	/**
 	 * Get the UABB Global Settings label, respecting the white-label prefix.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.14
 	 * @return string
 	 */
 	public static function get_global_settings_label() {
@@ -98,7 +98,7 @@ final class UABBGlobalSetting {
 	 * The Help view only exists when Beaver Builder's help is enabled, so nothing is
 	 * added when it is turned off. Beaver Builder prints link labels and URLs unescaped.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.14
 	 * @param array $views Beaver Builder main menu views.
 	 * @return array
 	 */
@@ -130,7 +130,7 @@ final class UABBGlobalSetting {
 	 *
 	 * Labels and URLs are returned unescaped; escape them where they are output.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.14
 	 * @return array{knowledge_base: array{label: string, url: string}, contact_support: array{label: string, url: string}}
 	 */
 	public static function get_help_links() {
