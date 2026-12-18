@@ -202,6 +202,7 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 * Fixed: UABB Global Settings could not be opened or saved from the Beaver Builder Tools menu on Beaver Builder 2.x.
 * Fixed: UABB Knowledge Base and Contact Support links were missing from the Beaver Builder Help menu, and the Enable Global Styling option did not display correctly.
 * Fixed: Advanced Icons module caused a fatal error on PHP 8 when the icon size was left empty with the Circle or Square style.
+* Improvement: Updated internal libraries to improve stability and compatibility.
 
 = 1.6.13 =
 * Security: Hardened output escaping of link attributes in the Button module, including buttons inside Flip Box and Slide Box. (Props - AndrewN / Patchstack)
