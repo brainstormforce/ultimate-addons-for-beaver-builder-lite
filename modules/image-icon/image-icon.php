@@ -362,7 +362,7 @@ class ImageIconModule extends FLBuilderModule {
 	/**
 	 * Check that a cropped file path resolves inside the Beaver Builder cache directory.
 	 *
-	 * @since x.x.x
+	 * @since 1.6.14
 	 * @param string $path Absolute file path to check.
 	 * @return bool
 	 */
