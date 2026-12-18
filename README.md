@@ -4,8 +4,8 @@
 **Tags:** beaver builder, beaver builder addons, beaver builder extensions, beaver builder modules, beaver builder templates  
 **Requires at least:** 4.6  
 **Requires PHP:** 7.0  
-**Tested up to:** 7.1  
-**Stable tag:** 1.6.13  
+**Tested up to:** 7.2
+**Stable tag:** 1.6.14  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -196,6 +196,14 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 ---
 
 ## Changelog ##
+### 1.6.14 ###
+* Security: Added a permission check when saving UABB global settings.
+* Security: Hardened validation of the image style setting in the Image Icon and Image Separator modules.
+* Fixed: UABB Global Settings could not be opened or saved from the Beaver Builder Tools menu on Beaver Builder 2.x.
+* Fixed: UABB Knowledge Base and Contact Support links were missing from the Beaver Builder Help menu, and the Enable Global Styling option did not display correctly.
+* Fixed: Advanced Icons module caused a fatal error on PHP 8 when the icon size was left empty with the Circle or Square style.
+* Improvement: Updated internal libraries to improve stability and compatibility.
+
 ### 1.6.13 ###
 * Security: Hardened output escaping of link attributes in the Button module, including buttons inside Flip Box and Slide Box. (Props - AndrewN / Patchstack)
 * Security: Hardened output escaping of the separator text tag in the Heading module. (Props - AndrewN / Patchstack)
