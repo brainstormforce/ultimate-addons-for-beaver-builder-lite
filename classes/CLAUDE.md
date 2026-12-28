@@ -11,7 +11,7 @@ Read `architecture.md` in this folder before changing this module.
 - Every WP-AJAX handler verifies a nonce AND `current_user_can( 'manage_options' )` (`class-uabb-iconfonts.php:41`, `class-uabb-cloud-templates.php:258`). There are no `wp_ajax_nopriv_*` endpoints.
 - `FLBuilderAJAX::add_action()` handlers only get BB's login + nonce + `edit_post` check, so any handler that changes site-wide state must check a capability itself (`save_uabb_global_settings` uses `delete_others_posts`, matching BB's own global settings save).
 - Do not redefine the branding constants `UABB_PREFIX` / `UABB_CAT` — set once in `set_constants()` (`class-uabb-helper.php:56`).
-- Never pass a user-supplied image URL to `getimagesize()`, `wp_get_image_editor()` or `file_exists()`. Resolve it with `get_local_image_path()` (http(s), site roots, realpath containment, image extensions; files under a deny-all `.htaccess` are not read from disk, so the web server's protection applies) or fetch it with `download_remote_image()` (`wp_safe_remote_get`, 5 MB cap), both in `class-uabb-helper.php`.
+- Never pass a user-supplied image URL to `getimagesize()`, `wp_get_image_editor()` or `file_exists()`. Resolve it with `get_local_image_path()` (http(s), site roots, realpath containment, image extensions, a null-byte guard before `realpath()`, and files under a deny-all `.htaccess` refused) or fetch it with `download_remote_image()` (`wp_safe_remote_get`, 5 MB cap with truncated responses rejected), both in `class-uabb-helper.php`. Same-site URLs are never fetched over HTTP — a local image is read from disk or not used, so the server never requests itself and a local SVG does not re-download each render.
 
 ## Gotchas
 
