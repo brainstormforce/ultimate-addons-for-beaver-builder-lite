@@ -695,6 +695,178 @@ if ( ! class_exists( 'BB_Ultimate_Addon_Helper' ) ) {
 			}
 			echo 'rel="' . esc_attr( $attr ) . '"';
 		}
+
+		/**
+		 * Resolve an image URL to a readable image file inside this WordPress install.
+		 *
+		 * Only http(s) URLs under one of the site's own URL roots (uploads, content
+		 * directory, site URL) are mapped. The resolved path must stay inside the
+		 * matching directory after realpath() and must carry an image extension, so
+		 * user-supplied URLs cannot reach file://, php:// or paths outside the install.
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Image URL.
+		 * @return string Absolute file path, or an empty string when the URL is not a local image.
+		 */
+		public static function get_local_image_path( $url ) {
+			if ( ! is_string( $url ) || ! self::is_http_url( $url ) ) {
+				return '';
+			}
+
+			$path    = strtok( self::strip_url_scheme( $url ), '?#' );
+			$uploads = wp_get_upload_dir();
+			$roots   = array(
+				array( $uploads['baseurl'], $uploads['basedir'] ),
+				array( content_url(), WP_CONTENT_DIR ),
+				array( site_url(), ABSPATH ),
+			);
+
+			foreach ( $roots as $root ) {
+				$base_url = trailingslashit( self::strip_url_scheme( (string) $root[0] ) );
+				$base_dir = realpath( (string) $root[1] );
+
+				if ( false === $base_dir || 0 !== stripos( (string) $path, $base_url ) ) {
+					continue;
+				}
+
+				$file = realpath( trailingslashit( $base_dir ) . rawurldecode( substr( (string) $path, strlen( $base_url ) ) ) );
+
+				if ( false === $file || ! is_file( $file ) ) {
+					continue;
+				}
+
+				$in_root  = 0 === strpos( wp_normalize_path( $file ), trailingslashit( wp_normalize_path( $base_dir ) ) );
+				$is_image = (bool) preg_match( '/\.(jpe?g|jpe|png|gif|webp|bmp|avif)$/i', $file );
+
+				if ( $in_root && $is_image ) {
+					return $file;
+				}
+			}
+
+			return '';
+		}
+
+		/**
+		 * Download a remote image to a temporary file using the WordPress safe HTTP API.
+		 *
+		 * The request goes through wp_safe_remote_get(), which only allows http(s),
+		 * rejects private, loopback and link-local hosts and re-validates every redirect, which keeps user-supplied
+		 * photo URLs from being used for server-side request forgery. The caller must
+		 * delete the returned file with wp_delete_file() once it is done with it.
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Remote image URL.
+		 * @return string Temporary file path, or an empty string on failure or when the file is not an image.
+		 */
+		public static function download_remote_image( $url ) {
+			if ( ! is_string( $url ) || ! self::is_http_url( $url ) ) {
+				return '';
+			}
+
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+
+			$tmp_file = wp_tempnam( 'uabb-image' );
+
+			if ( ! $tmp_file ) {
+				return '';
+			}
+
+			$response = wp_safe_remote_get(
+				trim( $url ),
+				array(
+					'timeout'             => 10,
+					'stream'              => true,
+					'filename'            => $tmp_file,
+					'limit_response_size' => 5 * MB_IN_BYTES,
+				)
+			);
+
+			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) || ! self::get_file_image_size( $tmp_file ) ) {
+				wp_delete_file( $tmp_file );
+				return '';
+			}
+
+			return $tmp_file;
+		}
+
+		/**
+		 * Get the width and height of an image given by URL, without SSRF exposure.
+		 *
+		 * Local images are read from disk via get_local_image_path(); anything else is
+		 * fetched through download_remote_image().
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Image URL.
+		 * @return array<int, int> Array of width and height, or an empty array when unavailable.
+		 */
+		public static function get_image_size( $url ) {
+			$file = self::get_local_image_path( $url );
+
+			if ( '' !== $file ) {
+				return self::get_file_image_size( $file );
+			}
+
+			$tmp_file = self::download_remote_image( $url );
+
+			if ( '' === $tmp_file ) {
+				return array();
+			}
+
+			$size = self::get_file_image_size( $tmp_file );
+			wp_delete_file( $tmp_file );
+
+			return $size;
+		}
+
+		/**
+		 * Read the dimensions of an image file that is already on disk.
+		 *
+		 * @since 1.6.15
+		 * @param string $file Absolute file path.
+		 * @return array<int, int> Array of width and height, or an empty array when the file is not an image.
+		 */
+		private static function get_file_image_size( $file ) {
+			if ( ! is_file( $file ) || 0 === (int) filesize( $file ) ) {
+				return array();
+			}
+
+			$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $file ) : @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+
+			if ( ! is_array( $size ) || empty( $size[0] ) || empty( $size[1] ) ) {
+				return array();
+			}
+
+			return array( (int) $size[0], (int) $size[1] );
+		}
+
+		/**
+		 * Remove the scheme from a URL so http and https variants compare equal.
+		 *
+		 * @since 1.6.15
+		 * @param string $url URL, e.g. https://example.com/a.png.
+		 * @return string Scheme-relative URL, e.g. //example.com/a.png.
+		 */
+		private static function strip_url_scheme( $url ) {
+			$url = trim( $url );
+			$pos = strpos( $url, '//' );
+
+			return false === $pos ? $url : substr( $url, $pos );
+		}
+
+		/**
+		 * Check that a URL uses the http or https scheme.
+		 *
+		 * @since 1.6.15
+		 * @param string $url URL to check.
+		 * @return bool
+		 */
+		private static function is_http_url( $url ) {
+			$scheme = wp_parse_url( trim( $url ), PHP_URL_SCHEME );
+
+			return is_string( $scheme ) && in_array( strtolower( $scheme ), array( 'http', 'https' ), true );
+		}
 	}
 	new BB_Ultimate_Addon_Helper();
 }

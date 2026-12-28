@@ -389,7 +389,7 @@ foreach ( $settings->add_list_item as $item ) {
 			$img_size[0] = ( isset( FLBuilderPhoto::get_attachment_data( $item->photo )->width ) ) ? FLBuilderPhoto::get_attachment_data( $item->photo )->width : '';
 			$img_size[1] = ( isset( FLBuilderPhoto::get_attachment_data( $item->photo )->height ) ) ? FLBuilderPhoto::get_attachment_data( $item->photo )->height : '';
 			elseif ( '' !== trim( $item->photo_url ) ) :
-				$img_size = getimagesize( $item->photo_url );
+				$img_size = BB_Ultimate_Addon_Helper::get_image_size( $item->photo_url );
 			endif;
 
 			if ( isset( $img_size[0] ) && isset( $img_size[1] ) && ( 0 !== intval( $img_size[0] ) ) && ( 0 !== intval( $img_size[1] ) ) ) :
