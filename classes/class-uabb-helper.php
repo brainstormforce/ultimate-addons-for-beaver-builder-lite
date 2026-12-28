@@ -738,12 +738,78 @@ if ( ! class_exists( 'BB_Ultimate_Addon_Helper' ) ) {
 				$in_root  = 0 === strpos( wp_normalize_path( $file ), trailingslashit( wp_normalize_path( $base_dir ) ) );
 				$is_image = (bool) preg_match( '/\.(jpe?g|jpe|png|gif|webp|bmp|avif)$/i', $file );
 
-				if ( $in_root && $is_image ) {
-					return $file;
+				if ( ! $in_root || ! $is_image ) {
+					continue;
 				}
+
+				// Files in web-protected folders (e.g. WooCommerce downloads) are left to the web server.
+				return self::is_in_protected_dir( $file, $base_dir ) ? '' : $file;
 			}
 
 			return '';
+		}
+
+		/**
+		 * Check whether a file sits in a folder that the web server is told to deny.
+		 *
+		 * Walks from the file's folder up to $base_dir looking for an .htaccess with a
+		 * top-level "deny from all" or "Require all denied" rule, as written by plugins
+		 * that protect private uploads (WooCommerce, Easy Digital Downloads and others).
+		 * Rules inside <Files> or <FilesMatch> blocks only cover specific files, so they
+		 * are ignored. Callers then fetch such files over HTTP instead of reading the
+		 * disk, which lets the web server's own protection apply.
+		 *
+		 * @since 1.6.15
+		 * @param string $file     Absolute, realpath()-resolved file path.
+		 * @param string $base_dir Absolute root folder the file was resolved under.
+		 * @return bool
+		 */
+		private static function is_in_protected_dir( $file, $base_dir ) {
+			$root = untrailingslashit( wp_normalize_path( $base_dir ) );
+			$dir  = wp_normalize_path( dirname( $file ) );
+
+			while ( 0 === strpos( trailingslashit( $dir ), trailingslashit( $root ) ) ) {
+				$htaccess = $dir . '/.htaccess';
+				$contents = is_file( $htaccess ) && is_readable( $htaccess ) ? file_get_contents( $htaccess ) : false; //phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+				if ( is_string( $contents ) && self::htaccess_denies_all( $contents ) ) {
+					return true;
+				}
+
+				if ( $dir === $root ) {
+					break;
+				}
+
+				$dir = wp_normalize_path( dirname( $dir ) );
+			}
+
+			return false;
+		}
+
+		/**
+		 * Check whether .htaccess contents deny all access at the top level.
+		 *
+		 * @since 1.6.15
+		 * @param string $contents .htaccess file contents.
+		 * @return bool
+		 */
+		private static function htaccess_denies_all( $contents ) {
+			$depth = 0;
+			$lines = preg_split( '/\R/', strtolower( $contents ) );
+
+			foreach ( (array) $lines as $line ) {
+				$line = trim( (string) $line );
+
+				if ( 0 === strpos( $line, '<files' ) ) {
+					++$depth;
+				} elseif ( 0 === strpos( $line, '</files' ) ) {
+					$depth = max( 0, $depth - 1 );
+				} elseif ( 0 === $depth && preg_match( '/^(deny\s+from\s+all|require\s+all\s+denied)\b/', $line ) ) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		/**
