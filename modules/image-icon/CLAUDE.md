@@ -10,6 +10,7 @@ Read `architecture.md` in this folder before changing this module.
 - Route image data through the getters, never raw settings: `get_src()` / `get_alt()` / `get_classes()` (`includes/frontend.php:32`).
 - A field change must be made in BOTH `image-icon-bb-2-2-compatibility.php` and `image-icon-bb-less-than-2-2-compatibility.php` (required at `image-icon.php:432`/`:434`).
 - The `stdClass` fallbacks and pre-initialised vars (`includes/frontend.php:9`, `frontend.css.php:9`) are guards against undefined-property warnings — do not strip them.
+- `_get_editor()` must load photos only via `BB_Ultimate_Addon_Helper::get_local_image_path()` or `download_remote_image()`, then delete the temp file. The crop is saved to the public BB cache, so a raw URL or path here leaks server images (SSRF / local file read).
 
 ## Gotchas
 

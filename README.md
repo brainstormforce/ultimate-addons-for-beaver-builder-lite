@@ -5,7 +5,7 @@
 **Requires at least:** 4.6  
 **Requires PHP:** 7.0  
 **Tested up to:** 7.2  
-**Stable tag:** 1.6.14  
+**Stable tag:** 1.6.15  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -196,6 +196,10 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 ---
 
 ## Changelog ##
+### 1.6.15 ###
+* Security: Hardened how photo URLs are validated before an image is sized or cropped in the Info List, Image Icon and Image Separator modules.
+* Improvement: Images referenced by an external URL now size and crop more reliably.
+
 ### 1.6.14 ###
 * Security: Added a permission check when saving UABB global settings.
 * Security: Hardened validation of the image style setting in the Image Icon and Image Separator modules.
