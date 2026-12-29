@@ -197,7 +197,7 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 == Changelog ==
 = 1.6.15 =
-* Security: Hardened how photo URLs are validated before an image is sized or cropped in the Info List, Image Icon and Image Separator modules.
+* Fix: Security - A security vulnerability in UABB has been identified and patched. We recommend updating to 1.6.15 immediately. Props to Shubhangi Kushwaha for responsibly disclosing this to our team.
 * Improvement: Images referenced by an external URL now size and crop more reliably.
 
 = 1.6.14 =

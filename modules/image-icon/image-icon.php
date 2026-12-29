@@ -319,7 +319,8 @@ class ImageIconModule extends FLBuilderModule {
 				$tmp_file = BB_Ultimate_Addon_Helper::download_remote_image( $url_path );
 
 				if ( '' !== $tmp_file ) {
-					$this->_editor = wp_get_image_editor( $tmp_file );
+					// The temp file has no image extension, so pass its type for editor selection.
+					$this->_editor = wp_get_image_editor( $tmp_file, array( 'mime_type' => wp_get_image_mime( $tmp_file ) ) );
 					wp_delete_file( $tmp_file );
 				}
 			}
