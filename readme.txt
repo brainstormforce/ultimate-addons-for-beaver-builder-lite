@@ -5,7 +5,7 @@ Tags: beaver builder, beaver builder addons, beaver builder extensions, beaver b
 Requires at least: 4.6
 Requires PHP: 7.0
 Tested up to: 7.2
-Stable tag: 1.6.14
+Stable tag: 1.6.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,10 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 ---
 
 == Changelog ==
+= 1.6.15 =
+* Fix: Security - A security vulnerability in UABB has been identified and patched. We recommend updating to 1.6.15 immediately. Props to Shubhangi Kushwaha for responsibly disclosing this to our team.
+* Improvement: Images referenced by an external URL now size and crop more reliably.
+
 = 1.6.14 =
 * Security: Added a permission check when saving UABB global settings.
 * Security: Hardened validation of the image style setting in the Image Icon and Image Separator modules.

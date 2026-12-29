@@ -14,7 +14,7 @@ Read `architecture.md` in this folder before changing this module.
 ## Gotchas
 
 - `esc_attr( UABB_Helper::get_link_rel( … ) )` (`info-list.php:160`, `:181`) likely over-escapes a full `rel="…"` attribute string, breaking the attribute; line 167 additionally double-escapes the args. Verify what `get_link_rel()` returns before editing.
-- Remote `getimagesize( $item->photo_url )` runs during CSS generation (`frontend.css.php:392`) — a synchronous outbound HTTP fetch on a user-supplied URL (perf + SSRF vector).
+- URL photos are still sized during CSS generation (`frontend.css.php:392`), a synchronous outbound fetch on every CSS rebuild. It goes through `BB_Ultimate_Addon_Helper::get_image_size()`, never raw `getimagesize()` (SSRF).
 - `round( 100 / count( $settings->add_list_item ) )` has no empty guard (`frontend.css.php:246`) → `DivisionByZeroError` on an empty list.
 - Link target/nofollow field names differ by BB version (`list_item_link_target` vs `list_item_url_target`), gated on `check_bb_version()` (`info-list.php:139`) — the migration in `filter_settings` and the render path must stay in sync.
 - Repeater items are read unguarded (`info-list.php:163`, `:193`, `:223`) while `frontend.css.php` guards the same fields — inconsistent hardening; `strpos( null, … )` deprecates on PHP 8.1+.

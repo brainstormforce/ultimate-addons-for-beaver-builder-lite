@@ -695,6 +695,293 @@ if ( ! class_exists( 'BB_Ultimate_Addon_Helper' ) ) {
 			}
 			echo 'rel="' . esc_attr( $attr ) . '"';
 		}
+
+		/**
+		 * Resolve an image URL to a readable image file inside this WordPress install.
+		 *
+		 * Only http(s) URLs under one of the site's own URL roots (uploads, content
+		 * directory, site URL) are mapped. The resolved path must stay inside the
+		 * matching directory after realpath() and must carry an image extension, so
+		 * user-supplied URLs cannot reach file://, php:// or paths outside the install.
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Image URL.
+		 * @return string Absolute file path, or an empty string when the URL is not a local image.
+		 */
+		public static function get_local_image_path( $url ) {
+			if ( ! is_string( $url ) || ! self::is_http_url( $url ) ) {
+				return '';
+			}
+
+			// A null byte (e.g. %00) makes realpath() throw a fatal error on PHP 8, so reject it outright.
+			if ( false !== strpos( rawurldecode( $url ), "\0" ) ) {
+				return '';
+			}
+
+			$path    = strtok( self::strip_url_scheme( $url ), '?#' );
+			$uploads = wp_get_upload_dir();
+			$roots   = array(
+				array( $uploads['baseurl'], $uploads['basedir'] ),
+				array( content_url(), WP_CONTENT_DIR ),
+				array( site_url(), ABSPATH ),
+			);
+
+			foreach ( $roots as $root ) {
+				$base_url = trailingslashit( self::strip_url_scheme( (string) $root[0] ) );
+				$base_dir = realpath( (string) $root[1] );
+
+				if ( false === $base_dir || 0 !== stripos( (string) $path, $base_url ) ) {
+					continue;
+				}
+
+				$file = realpath( trailingslashit( $base_dir ) . rawurldecode( substr( (string) $path, strlen( $base_url ) ) ) );
+
+				if ( false === $file || ! is_file( $file ) ) {
+					continue;
+				}
+
+				$in_root  = 0 === strpos( wp_normalize_path( $file ), trailingslashit( wp_normalize_path( $base_dir ) ) );
+				$is_image = (bool) preg_match( '/\.(jpe?g|jpe|png|gif|webp|bmp|avif)$/i', $file );
+
+				if ( ! $in_root || ! $is_image ) {
+					continue;
+				}
+
+				// Files in web-protected folders (e.g. WooCommerce downloads) are never used.
+				return self::is_in_protected_dir( $file, $base_dir ) ? '' : $file;
+			}
+
+			return '';
+		}
+
+		/**
+		 * Check whether a file sits in a folder that the web server is told to deny.
+		 *
+		 * Walks from the file's folder up to $base_dir looking for an .htaccess with a
+		 * top-level "deny from all" or "Require all denied" rule, as written by plugins
+		 * that protect private uploads (WooCommerce, Easy Digital Downloads and others).
+		 * Rules inside <Files> or <FilesMatch> blocks only cover specific files, so they
+		 * are ignored. A file in such a folder is treated as off-limits: it is not read
+		 * from disk, and local URLs are never fetched over HTTP, so it is never cropped.
+		 *
+		 * @since 1.6.15
+		 * @param string $file     Absolute, realpath()-resolved file path.
+		 * @param string $base_dir Absolute root folder the file was resolved under.
+		 * @return bool
+		 */
+		private static function is_in_protected_dir( $file, $base_dir ) {
+			$root = untrailingslashit( wp_normalize_path( $base_dir ) );
+			$dir  = wp_normalize_path( dirname( $file ) );
+
+			while ( 0 === strpos( trailingslashit( $dir ), trailingslashit( $root ) ) ) {
+				$htaccess = $dir . '/.htaccess';
+				$contents = is_file( $htaccess ) && is_readable( $htaccess ) ? file_get_contents( $htaccess ) : false; //phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+				if ( is_string( $contents ) && self::htaccess_denies_all( $contents ) ) {
+					return true;
+				}
+
+				if ( $dir === $root ) {
+					break;
+				}
+
+				$dir = wp_normalize_path( dirname( $dir ) );
+			}
+
+			return false;
+		}
+
+		/**
+		 * Check whether .htaccess contents deny all access at the top level.
+		 *
+		 * @since 1.6.15
+		 * @param string $contents .htaccess file contents.
+		 * @return bool
+		 */
+		private static function htaccess_denies_all( $contents ) {
+			$depth = 0;
+			$lines = preg_split( '/\R/', strtolower( $contents ) );
+
+			foreach ( (array) $lines as $line ) {
+				$line = trim( (string) $line );
+
+				if ( 0 === strpos( $line, '<files' ) ) {
+					++$depth;
+				} elseif ( 0 === strpos( $line, '</files' ) ) {
+					$depth = max( 0, $depth - 1 );
+				} elseif ( 0 === $depth && preg_match( '/^(deny\s+from\s+all|require\s+all\s+denied)\b/', $line ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/**
+		 * Download a remote image to a temporary file using the WordPress safe HTTP API.
+		 *
+		 * The request goes through wp_safe_remote_get(), which only allows http(s),
+		 * rejects private, loopback and link-local hosts and re-validates every redirect, which keeps user-supplied
+		 * photo URLs from being used for server-side request forgery. Same-site URLs are
+		 * never fetched: a local image is read from disk by get_local_image_path() or not
+		 * used at all, so the server never makes an HTTP request to itself. The caller
+		 * must delete the returned file with wp_delete_file() once it is done with it.
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Remote image URL.
+		 * @return string Temporary file path, or an empty string on failure or when the file is not a complete image.
+		 */
+		public static function download_remote_image( $url ) {
+			if ( ! is_string( $url ) || ! self::is_http_url( $url ) || self::is_local_url( $url ) ) {
+				return '';
+			}
+
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+
+			$tmp_file = wp_tempnam( 'uabb-image' );
+
+			if ( ! $tmp_file ) {
+				return '';
+			}
+
+			/**
+			 * Filters the maximum size, in bytes, of a remote image the modules will download.
+			 * A remote image larger than this is skipped (never truncated and used).
+			 *
+			 * @since 1.6.15
+			 * @param int $max_bytes Maximum remote image size in bytes. Default 5 MB.
+			 */
+			$max_bytes = (int) apply_filters( 'uabb_remote_image_max_bytes', 5 * MB_IN_BYTES );
+
+			// Allow one byte past the cap so a response that reaches it can be detected as truncated.
+			$response = wp_safe_remote_get(
+				trim( $url ),
+				array(
+					'timeout'             => 10,
+					'stream'              => true,
+					'filename'            => $tmp_file,
+					'limit_response_size' => $max_bytes + 1,
+				)
+			);
+
+			$too_large = is_file( $tmp_file ) && filesize( $tmp_file ) > $max_bytes;
+
+			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) || $too_large || ! self::get_file_image_size( $tmp_file ) ) {
+				wp_delete_file( $tmp_file );
+				return '';
+			}
+
+			return $tmp_file;
+		}
+
+		/**
+		 * Get the width and height of an image given by URL, without SSRF exposure.
+		 *
+		 * Local images are read from disk via get_local_image_path(); genuinely remote
+		 * images are fetched through download_remote_image().
+		 *
+		 * @since 1.6.15
+		 * @param mixed $url Image URL.
+		 * @return array<int, int> Array of width and height, or an empty array when unavailable.
+		 */
+		public static function get_image_size( $url ) {
+			$file = self::get_local_image_path( $url );
+
+			if ( '' !== $file ) {
+				return self::get_file_image_size( $file );
+			}
+
+			$tmp_file = self::download_remote_image( $url );
+
+			if ( '' === $tmp_file ) {
+				return array();
+			}
+
+			$size = self::get_file_image_size( $tmp_file );
+			wp_delete_file( $tmp_file );
+
+			return $size;
+		}
+
+		/**
+		 * Read the dimensions of an image file that is already on disk.
+		 *
+		 * @since 1.6.15
+		 * @param string $file Absolute file path.
+		 * @return array<int, int> Array of width and height, or an empty array when the file is not an image.
+		 */
+		private static function get_file_image_size( $file ) {
+			if ( ! is_file( $file ) || 0 === (int) filesize( $file ) ) {
+				return array();
+			}
+
+			$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $file ) : @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+
+			if ( ! is_array( $size ) || empty( $size[0] ) || empty( $size[1] ) ) {
+				return array();
+			}
+
+			return array( (int) $size[0], (int) $size[1] );
+		}
+
+		/**
+		 * Remove the scheme from a URL so http and https variants compare equal.
+		 *
+		 * @since 1.6.15
+		 * @param string $url URL, e.g. https://example.com/a.png.
+		 * @return string Scheme-relative URL, e.g. //example.com/a.png.
+		 */
+		private static function strip_url_scheme( $url ) {
+			$url = trim( $url );
+			$pos = strpos( $url, '//' );
+
+			return false === $pos ? $url : substr( $url, $pos );
+		}
+
+		/**
+		 * Check whether a URL points at this same site.
+		 *
+		 * Relative URLs, and absolute URLs whose host matches the site, content or home
+		 * host, are local. Local images are resolved from disk, never fetched over HTTP,
+		 * so the server never issues a request to itself (and a local file such as an SVG
+		 * that does not resolve on disk does not trigger a download on every page view).
+		 *
+		 * @since 1.6.15
+		 * @param string $url URL to check.
+		 * @return bool
+		 */
+		private static function is_local_url( $url ) {
+			$host = wp_parse_url( trim( (string) $url ), PHP_URL_HOST );
+
+			if ( empty( $host ) ) {
+				return true;
+			}
+
+			$local_hosts = array();
+			foreach ( array( home_url(), site_url(), content_url() ) as $local ) {
+				$local_host = wp_parse_url( $local, PHP_URL_HOST );
+				if ( is_string( $local_host ) && '' !== $local_host ) {
+					$local_hosts[] = strtolower( $local_host );
+				}
+			}
+
+			return in_array( strtolower( $host ), $local_hosts, true );
+		}
+
+		/**
+		 * Check that a URL uses the http or https scheme.
+		 *
+		 * @since 1.6.15
+		 * @param string $url URL to check.
+		 * @return bool
+		 */
+		private static function is_http_url( $url ) {
+			$scheme = wp_parse_url( trim( $url ), PHP_URL_SCHEME );
+
+			return is_string( $scheme ) && in_array( strtolower( $scheme ), array( 'http', 'https' ), true );
+		}
 	}
 	new BB_Ultimate_Addon_Helper();
 }

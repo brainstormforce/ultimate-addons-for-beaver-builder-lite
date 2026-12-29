@@ -9,6 +9,7 @@ Read `architecture.md` in this folder before changing this module.
 - New fields go in BOTH `image-separator-bb-2-2-compatibility.php` and `-less-than-2-2-compatibility.php` (`image-separator.php:410`).
 - Emit position/gutter CSS through `esc_attr()` on every `$id`/`gutter` interpolation (`frontend.css.php:36`).
 - `get_alt()` may return `null`; callers must tolerate it.
+- `_get_editor()` must load photos only via `BB_Ultimate_Addon_Helper::get_local_image_path()` or `download_remote_image()`, then delete the temp file. The crop is saved to the public BB cache, so a raw URL or path here leaks server images (SSRF / local file read).
 
 ## Gotchas
 

@@ -310,12 +310,19 @@ class ImageIconModule extends FLBuilderModule {
 		if ( $this->_has_source() && null === $this->_editor ) {
 
 			$url_path  = $this->_get_uncropped_url();
-			$file_path = str_ireplace( home_url(), ABSPATH, $url_path );
+			$file_path = BB_Ultimate_Addon_Helper::get_local_image_path( $url_path );
 
-			if ( file_exists( $file_path ) ) {
+			if ( '' !== $file_path ) {
 				$this->_editor = wp_get_image_editor( $file_path );
 			} else {
-				$this->_editor = wp_get_image_editor( $url_path );
+				// Remote photos go through the safe HTTP API, never straight into the image editor.
+				$tmp_file = BB_Ultimate_Addon_Helper::download_remote_image( $url_path );
+
+				if ( '' !== $tmp_file ) {
+					// The temp file has no image extension, so pass its type for editor selection.
+					$this->_editor = wp_get_image_editor( $tmp_file, array( 'mime_type' => wp_get_image_mime( $tmp_file ) ) );
+					wp_delete_file( $tmp_file );
+				}
 			}
 		}
 
